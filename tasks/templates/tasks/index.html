@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TaskFlow</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { margin: 0; background: #f7f7f5; color: #292929; font-family: Arial, sans-serif; }
+        .container { max-width: 650px; margin: 70px auto; padding: 25px; }
+        header { display: flex; justify-content: space-between; margin-bottom: 65px; }
+        .logo { font-size: 22px; font-weight: bold; }
+        .date { color: #888; font-size: 12px; }
+        h1 { font-size: 34px; margin-bottom: 8px; }
+        .subtitle { color: #888; margin-bottom: 30px; }
+        .section-title { font-weight: bold; margin-bottom: 15px; }
+
+        .search-form { display: flex; gap: 8px; margin-bottom: 30px; }
+        .search-form input { flex: 1; padding: 12px; border: 1px solid #e5e5e5; border-radius: 8px; font-size: 14px; outline: none; }
+        .search-form button { padding: 0 18px; border: none; border-radius: 8px; background: #292929; color: white; cursor: pointer; }
+
+        .task { display: flex; align-items: center; gap: 13px; background: white; padding: 18px; border-radius: 9px; margin-bottom: 10px; }
+        .toggle-form { margin: 0; display: flex; align-items: center; }
+        .toggle-form input[type="checkbox"] { width: 17px; height: 17px; cursor: pointer; }
+        .task-text { flex: 1; overflow-wrap: anywhere; }
+        .task-desc { margin: 5px 0 0; font-size: 13px; color: #888; }
+        .delete-form { margin: 0; }
+        .delete-button { background: none; border: none; color: #999; cursor: pointer; font-size: 12px; }
+        .delete-button:hover { color: #d44; }
+        .empty { background: white; padding: 25px; border-radius: 9px; color: #999; }
+
+        .add-form input[type="text"], .add-form textarea { width: 100%; padding: 15px; border: 1px solid #e5e5e5; border-radius: 8px; margin-top: 10px; font-size: 14px; font-family: Arial, sans-serif; outline: none; }
+        .add-form input[type="text"] { margin-top: 20px; }
+        .add-form textarea { resize: vertical; }
+        .add-button { display: block; width: 100%; margin-top: 10px; padding: 15px; background: #292929; color: white; text-align: center; border: none; border-radius: 8px; cursor: pointer; font-size: 14px; }
+        footer { margin-top: 60px; text-align: center; color: #aaa; font-size: 12px; }
+    </style>
+</head>
+<body>
+<div class="container">
+
+    <header>
+        <div class="logo">taskflow.</div>
+        <div class="date">MY PERSONAL SPACE</div>
+    </header>
+
+    <h1>My tasks</h1>
+    <p class="subtitle">Keep things simple.</p>
+
+    <form class="search-form" method="get" action="{% url 'home' %}">
+        <input type="text" name="q" value="{{ query }}" placeholder="Search tasks...">
+        <button type="submit">Search</button>
+    </form>
+
+    <div class="section-title">All tasks</div>
+
+    {% for task in tasks %}
+        <div class="task">
+            <form class="toggle-form" action="{% url 'toggle_task' task.id %}" method="POST">
+                {% csrf_token %}
+                <input type="checkbox" onchange="this.form.submit()" {% if task.completed %}checked{% endif %}>
+            </form>
+
+            <div class="task-text">
+                <span {% if task.completed %}style="text-decoration: line-through; color: #aaa;"{% endif %}>
+                    {{ task.title }}
+                </span>
+                {% if task.description %}
+                    <p class="task-desc">{{ task.description }}</p>
+                {% endif %}
+            </div>
+
+            <form class="delete-form" action="{% url 'delete_task' task.id %}" method="POST">
+                {% csrf_token %}
+                <button type="submit" class="delete-button">Delete</button>
+                </form>
+        </div>
+    {% empty %}
+        <div class="empty">
+            {% if query %}
+                Nothing found for "{{ query }}".
+            {% else %}
+                No tasks yet. Your space is waiting.
+            {% endif %}
+        </div>
+    {% endfor %}
+
+    <form class="add-form" action="{% url 'add_task' %}" method="POST">
+        {% csrf_token %}
+        <input type="text" name="title" placeholder="What needs to be done?" required>
+        <textarea name="description" rows="3" placeholder="Description (optional)"></textarea>
+        <button type="submit" class="add-button">+ Add a task</button>
+    </form>
+
+    <footer>Simple things. Clear mind.</footer>
+
+</div>
+</body>
+</html>
